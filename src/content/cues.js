@@ -153,31 +153,31 @@ const authoredCues = [
         labelIndices: [0, 3, 5, 8, 10],
       }) +
       side(
-        '<p class="metric sm" data-count="135.84" data-dp="1" data-tail="M"></p><p>Increase from 2015 to 2025.</p><p>2025 population: <b>1.46 billion</b>.</p>',
+        '<p class="metric sm" data-count="135.84" data-dp="1" data-tail="M"></p><p>Increase from 2015 to 2025 (<b>+10.2%</b>).</p><p>2025 population: <b>1.46 billion</b>.</p><div class="chip">World grew +11.5% over 2015–2025 (7.38B → 8.23B).</div>',
       ),
     notes:
-      "Read 1.33 billion in 2015 and 1.46 billion in 2025. The gain is about 136 million.",
+      "Read 1.33 billion in 2015 and 1.46 billion in 2025 (+135.8M, or +10.2% using (P2025 − P2015) / P2015 × 100). Over the same decade, world population grew about +11.5% (7.38B to 8.23B).",
   },
   {
     ch: 1,
     map: "density",
     layout: "map",
-    tag: "Census 2011",
+    tag: "2025 national · Census 2011 states",
     title: "Where is India crowded?",
-    refs: [T.density, T.map],
+    refs: [T.wpp, T.density, T.map],
     body: () =>
       mapbody(
-        metric(382, 0, "", "People per km² nationwide in 2011") +
+        metric(492, 0, "", "People per km² nationwide in 2025") +
           legend(
             palettes.density.map((c, i) => [
               c,
               ["Under 150", "150–349", "350–599", "600–999", "1,000+"][i],
             ]),
-            "Grey = 2011 data do not match the mapped boundaries.",
+            "States show Census 2011 density. Grey = boundaries differ.",
           ),
       ),
     notes:
-      "Darker purple means more people per square kilometre. Bihar and West Bengal stand out, while Arunachal Pradesh is much less dense. This is official Census 2011 density.",
+      "Nationwide density reached about 492 people per km² of land area in 2025 (up from 382 in 2011). State colors show Census 2011 density: compare Bihar (1,106) and West Bengal (1,028) with Arunachal Pradesh (17).",
   },
   {
     ch: 1,
@@ -305,14 +305,15 @@ const authoredCues = [
             (year === "1970" ? "545.9M" : "1,476.6M") +
             "</b> total population</p><p>" +
             (year === "1970"
-              ? "Broad base: ages 0–14 made up about 41% of India."
-              : "The middle is wider. Ages 0–14 make up about 24%.") +
-            "</p><p>Both pyramids use the same scale.</p>",
+              ? "Broad base: ages 0–14 made up about 41% of India.</p>" +
+                '<div class="chip">Sex ratio: 106.7 · Dependency: 81.9 · Aged-child: 8.9</div>'
+              : "The middle is wider. Ages 0–14 make up about 24%.</p><p>Both pyramids use the same scale.</p>" +
+                '<div class="chip">Sex ratio: 106.4 · Dependency: 45.8 · Aged-child: 32.0</div>'),
         ),
       notes:
         year === "1970"
-          ? "Describe the broad bottom and narrow top. The chart shows absolute counts in millions."
-          : "The absolute population is larger, while the share of younger people is smaller. The same horizontal scale makes the comparison meaningful.",
+          ? "Describe the broad bottom and narrow top. Sex ratio is 106.7 males per 100 females; high dependency (81.9 per 100 workers) reflects the large youth share (0–14), calling for schools and child health."
+          : "The absolute population is larger, while the share of younger people is smaller. The same horizontal scale makes the comparison meaningful. Dependency fell to 45.8 (more workers per dependent) while aged-child ratio rose from 8.9 to 32.0.",
     },
     ...[0, 1, 2].map((group) => ({
       ch: 2,
@@ -333,7 +334,9 @@ const authoredCues = [
             [
               "Children entering later cohorts over time.",
               "The typical demographic reporting band for reproductive ages.",
-              "Older age groups make up more of the pyramid in 2026.",
+              year === "1970"
+                ? "The older age group makes up a significantly low number in 1970."
+                : "Older age groups make up more of the pyramid in 2026.",
             ][group] +
             "</p>",
         ),
@@ -345,12 +348,12 @@ const authoredCues = [
     ch: 2,
     map: "mini",
     tag: "Demographic transition model",
-    title: "India’s late transition",
+    title: "India’s current stage",
     refs: [T.srs, T.srsReport],
     body: () =>
       dtm() +
       side(
-        '<h2>Stage 4 framing</h2><p>Birth and death rates are far lower than in the early transition.</p><p>Births still exceed deaths, so natural increase remains positive.</p><div class="chip">The curves show a model. India’s states are at different points in the transition.</div>',
+        '<h2>Stage 4</h2><p>Birth and death rates are far lower than in the early transition.</p><p>Births still exceed deaths, so natural increase remains positive, but at a very slow rate.</p><div class="chip">The curves show a model. India’s states are at different points in the transition.</div>',
       ),
     notes:
       "The axes appear before the curves. This is our team’s national-level Stage 4 interpretation, not a formal UN designation. The next speaker will show actual 2024 rates and the differences between states.",
@@ -595,10 +598,10 @@ const authoredCues = [
     layout: "cover",
     tag: "India · Population distribution",
     title: "Where people live<br>keeps changing",
-    lead: "Population growth varies by place. Age structure, births, deaths and migration determine how that pattern changes.",
+    lead: "Population growth varies by place. Age structure, births, deaths and migration shape how schools, healthcare, housing and jobs must adapt.",
     refs: [T.map],
     notes:
-      "Thank the audience. If asked about dates, distinguish the 2011 census, 2024 vital and migrant estimates, and 2026–2100 projections.",
+      "Summarize key findings and service-planning takeaways (schools for youth, jobs for working-age adults, healthcare for aging cohorts). If asked about dates, distinguish the 2011 census, 2024 vital and migrant estimates, 2025 density, and 2026–2100 projections.",
   },
 ];
 
