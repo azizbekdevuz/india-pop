@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>India | Where people live</title>
+    <meta
+      name="description"
+      content="An interactive five-person atlas presentation on India’s population distribution."
+    />
+    <!-- INLINE_STYLES -->
+  </head>
+  <body>
+    <main
+      id="stage"
+      aria-label="India population distribution interactive presentation"
+    >
+      <div
+        id="scene"
+        role="img"
+        aria-label="Animated 3D cartography of India"
+      ></div>
+      <div id="labels"></div>
+      <div
+        id="map-targets"
+        role="group"
+        aria-label="Small regions on the map"
+        hidden
+      >
+        <svg id="map-leaders" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+      </div>
+      <div id="map-tooltip" aria-hidden="true" hidden></div>
+      <header class="top">
+        <strong>INDIA / POPULATION DISTRIBUTION</strong
+        ><span class="presenter" id="presenter"></span>
+      </header>
+      <div id="overlay" aria-live="polite"></div>
+      <div
+        id="visual-controls"
+        role="group"
+        aria-label="Visual display controls"
+        hidden
+      ></div>
+      <div id="focus-backdrop" aria-hidden="true"></div>
+      <div
+        id="focus-view"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="focus-title"
+        hidden
+      >
+        <header id="focus-header">
+          <h2 id="focus-title"></h2>
+          <div id="focus-actions">
+            <div id="focus-orbit" hidden>
+              <button type="button" id="focus-pan" aria-pressed="false">
+                Pan</button
+              ><button type="button" id="focus-reset">Reset 3D view</button>
+            </div>
+            <button type="button" id="focus-pause">Pause</button
+            ><button type="button" id="focus-close">Close enlarged view</button>
+          </div>
+        </header>
+        <div id="focus-map-key"></div>
+        <div id="focus-body"></div>
+      </div>
+      <aside id="object-detail" aria-label="Selected visual detail" hidden>
+        <div aria-live="polite">
+          <strong id="object-name"></strong><span id="object-value"></span>
+        </div>
+        <button id="object-clear" type="button">Clear</button>
+      </aside>
+      <div id="inspect" role="region" aria-label="Explore the map" hidden>
+        <div id="map-detail" hidden>
+          <div aria-live="polite">
+            <strong id="map-state-name"></strong
+            ><span id="map-state-value"></span>
+          </div>
+          <button
+            type="button"
+            id="map-clear"
+            aria-label="Clear selected region"
+          >
+            Clear
+          </button>
+        </div>
+        <div class="map-actions">
+          <span id="map-hint">Click or tap an area on the map</span
+          ><button type="button" id="map-find">
+            Find a state or territory
+          </button>
+        </div>
+      </div>
+      <div id="warning" role="status"></div>
+      <div id="sound-status" role="status"></div>
+      <div id="status" role="status"></div>
+      <footer class="foot" aria-label="Presentation controls">
+        <div class="progress" id="progress"></div>
+        <div class="actions">
+          <button id="prev">Previous</button
+          ><button id="pause" data-start>Start presentation</button
+          ><button id="next">Next</button>
+        </div>
+        <nav
+          class="chapters"
+          id="chapters"
+          aria-label="Jump to a presenter"
+        ></nav>
+        <div class="actions">
+          <button id="replay">Replay</button
+          ><button id="notes-button">Notes</button
+          ><button
+            id="sound"
+            type="button"
+            title="Toggle sound effects (M)"
+            aria-pressed="true"
+          >
+            Sound on</button
+          ><button id="fullscreen">Full screen</button>
+        </div>
+      </footer>
+      <noscript
+        ><p>
+          This presentation needs JavaScript. Open the downloaded HTML in
+          Chrome, Edge, or Firefox.
+        </p></noscript
+      >
+    </main>
+    <dialog id="notes">
+      <h2 id="notes-title"></h2>
+      <div class="notes-text" id="notes-text"></div>
+      <p class="notes-keys">
+        ← / → previous or next · 1–5 presenter · Space start, pause, or resume ·
+        R replay · N notes · M sound · F fullscreen
+      </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+
+    <dialog id="map-finder" aria-labelledby="map-finder-title">
+      <h2 id="map-finder-title">Find a state or territory</h2>
+      <label for="state-query">Region name</label
+      ><input type="search" id="state-query" autocomplete="off" />
+      <p id="map-results-status" role="status"></p>
+      <div id="state-results"></div>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+
+    <!-- INLINE_SCRIPTS -->
+  </body>
+</html>
