@@ -2,7 +2,8 @@ import { createCueAudio } from "./player.js";
 import { $ } from "../shared/dom.js";
 import { cueTime } from "../presentation/controller.js";
 import AUDIO_ASSETS from "../assets/sound-effects.json" with { type: "json" };
-const cueAudio = createCueAudio(AUDIO_ASSETS, {
+import BUTTON_ASSETS from "../assets/button-sounds.json" with { type: "json" };
+const cueAudio = createCueAudio(AUDIO_ASSETS, BUTTON_ASSETS, {
   isEnabled: () => soundWanted,
   onStateChange: refreshSoundControl,
 });

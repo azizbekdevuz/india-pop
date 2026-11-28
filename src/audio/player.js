@@ -27,7 +27,7 @@ const soundCues = {
   30: [["10", 1050, 0.85]],
 };
 
-function createCueAudio(assets, { isEnabled, onStateChange }) {
+function createCueAudio(assets, buttonAssets, { isEnabled, onStateChange }) {
   const sampleRate = 24000;
   const clips = new Map();
   let context,
@@ -37,33 +37,21 @@ function createCueAudio(assets, { isEnabled, onStateChange }) {
     events = [],
     listenFrom = 0;
   const buttonClips = new Map();
-  // Short filtered taps distinguish actions without competing with narration.
-  const buttonSounds = {
-    start: [
-      [0, 0.055, 390, 510],
-      [0.046, 0.064, 570, 650],
-    ],
-    next: [[0, 0.061, 435, 525]],
-    previous: [[0, 0.067, 440, 315]],
-    chapter: [
-      [0, 0.052, 375, 440],
-      [0.045, 0.065, 555, 630],
-    ],
-    pause: [[0, 0.079, 380, 255]],
-    resume: [[0, 0.077, 290, 455]],
-    replay: [
-      [0, 0.042, 435, 330],
-      [0.05, 0.072, 385, 525],
-    ],
-    notes: [[0, 0.083, 610, 560]],
-    state: [[0, 0.063, 505, 545]],
-    closeNotes: [[0, 0.063, 550, 475]],
-    fullscreen: [[0, 0.094, 330, 485]],
-    shrink: [[0, 0.094, 490, 330]],
-    sound: [
-      [0, 0.047, 440, 515],
-      [0.05, 0.052, 650, 690],
-    ],
+  // Map UI actions to the five supplied button click recordings.
+  const buttonSoundMap = {
+    next: "next",
+    previous: "previous",
+    pause: "pauseResume",
+    resume: "pauseResume",
+    start: "secondary",
+    chapter: "secondary",
+    replay: "secondary",
+    fullscreen: "secondary",
+    shrink: "secondary",
+    sound: "secondary",
+    notes: "tertiary",
+    closeNotes: "tertiary",
+    state: "tertiary",
   };
 
   async function enable() {
@@ -80,15 +68,20 @@ function createCueAudio(assets, { isEnabled, onStateChange }) {
     return context.state === "running";
   }
 
-  function load(id) {
-    if (clips.has(id)) return clips.get(id);
-    const pcm = atob(assets[id]);
+  function decodePcm(b64) {
+    const pcm = atob(b64);
     const buffer = context.createBuffer(1, pcm.length / 2, sampleRate);
     const samples = buffer.getChannelData(0);
     for (let i = 0; i < samples.length; i++) {
       const value = pcm.charCodeAt(i * 2) | (pcm.charCodeAt(i * 2 + 1) << 8);
       samples[i] = ((value << 16) >> 16) / 32768;
     }
+    return buffer;
+  }
+
+  function load(id) {
+    if (clips.has(id)) return clips.get(id);
+    const buffer = decodePcm(assets[id]);
     clips.set(id, buffer);
     return buffer;
   }
@@ -119,39 +112,19 @@ function createCueAudio(assets, { isEnabled, onStateChange }) {
   }
 
   function playButton(action) {
+    const soundKey = buttonSoundMap[action];
     if (
       context?.state !== "running" ||
       document.hidden ||
-      !buttonSounds[action]
+      !soundKey ||
+      !buttonAssets?.[soundKey]
     )
       return;
     stopButton();
-    let buffer = buttonClips.get(action);
+    let buffer = buttonClips.get(soundKey);
     if (!buffer) {
-      const pulses = buttonSounds[action];
-      const duration = Math.max(
-        ...pulses.map(([start, length]) => start + length),
-      );
-      buffer = context.createBuffer(
-        1,
-        Math.ceil(duration * sampleRate),
-        sampleRate,
-      );
-      const samples = buffer.getChannelData(0);
-      for (const [start, length, from, to] of pulses) {
-        const cursor = Math.round(start * sampleRate);
-        for (let i = 0; i < Math.floor(length * sampleRate); i++) {
-          const t = i / sampleRate;
-          const phase =
-            2 * Math.PI * (from * t + (0.5 * (to - from) * t * t) / length);
-          const envelope = Math.min(1, t / 0.008) * (1 - t / length) ** 2;
-          samples[cursor + i] +=
-            0.074 *
-            envelope *
-            (0.86 * Math.sin(phase) + 0.14 * Math.sin(2 * phase));
-        }
-      }
-      buttonClips.set(action, buffer);
+      buffer = decodePcm(buttonAssets[soundKey]);
+      buttonClips.set(soundKey, buffer);
     }
     const source = context.createBufferSource(),
       level = context.createGain();
