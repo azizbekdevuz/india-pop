@@ -461,6 +461,45 @@ function buildWorld({
     }
     return best;
   }
+  const shortStateNames = {
+    "Dadra and Nagar Haveli and Daman and Diu": "DNH & DD",
+    "Andaman and Nicobar Islands": "Andaman & Nicobar",
+    "Jammu and Kashmir": "J & K",
+    "Arunachal Pradesh": "Arunachal P.",
+    "Himachal Pradesh": "Himachal P.",
+  };
+  const showAllLabels = (m) =>
+    m !== "team" && m !== "mini" && m !== "outbound" && m !== "inbound";
+  function buildMapLabels(m, selectedState) {
+    const places = markers(m).map((item) => ({ ...item }));
+    if (
+      selectedState &&
+      !places.some((x) => x.name === selectedState.name) &&
+      !markerOffsets.has(selectedState.name)
+    )
+      places.push({
+        name: selectedState.name,
+        xy: anchors.get(selectedState.name),
+        pin: true,
+      });
+    if (showAllLabels(m)) {
+      const seen = new Set(places.map((p) => p.name));
+      const sorted = [...entries].sort(
+        (a, b) => (b.state.total ?? 0) - (a.state.total ?? 0),
+      );
+      for (const { state } of sorted) {
+        if (seen.has(state.name)) continue;
+        places.push({
+          name: state.name,
+          label: shortStateNames[state.name] ?? state.name,
+          xy: anchors.get(state.name),
+          offset: markerOffsets.get(state.name),
+          stateLabel: true,
+        });
+      }
+    }
+    return places;
+  }
   function initTags(items) {
     labelBox.replaceChildren();
     return items.map((item) => {
@@ -468,8 +507,11 @@ function buildWorld({
         routeDetails[item.name] && isGlobe ? "button" : "span",
       );
       node.className =
-        "geo-label" + (item.pin ? " pin" : "") + (item.left ? " left" : "");
-      node.textContent = item.name;
+        "geo-label" +
+        (item.pin ? " pin" : "") +
+        (item.stateLabel ? " state-name" : "") +
+        (item.left ? " left" : "");
+      node.textContent = item.label ?? item.name;
       labelBox.append(node);
       if (node.tagName === "BUTTON") {
         node.type = "button";
@@ -512,7 +554,7 @@ function buildWorld({
                 left: !r.inbound,
               })),
           ]
-        : markers(mode),
+        : buildMapLabels(mode, null),
     );
     syncPins(markers(mode));
     entries.forEach((e) => {
@@ -533,10 +575,19 @@ function buildWorld({
       !markerOffsets.has(state.name)
     )
       places.push({ name: state.name, xy: anchors.get(state.name), pin: true });
-    tags = initTags(places);
+    tags = initTags(buildMapLabels(mode, state));
     syncPins(places);
   }
   function drawTags(t) {
+    const placedBoxes = [];
+    const overlaps = (box) =>
+      placedBoxes.some(
+        (b) =>
+          box[0] < b[2] + 3 &&
+          box[2] + 3 > b[0] &&
+          box[1] < b[3] + 2 &&
+          box[3] + 2 > b[1],
+      );
     tags.forEach((tag, i) => {
       let p,
         visible = true;
@@ -551,22 +602,54 @@ function buildWorld({
       } else {
         const e = byState.get(tag.name);
         const height = (e?.group.scale.z ?? 0.2) + 0.12;
-        if (pinMeshes[i]) pinMeshes[i].position.z = height;
+        if (!tag.stateLabel && pinMeshes[i]) pinMeshes[i].position.z = height;
         p = new THREE.Vector3(...tag.xy, height).applyMatrix4(
           india.matrixWorld,
         );
       }
       p.project(camera);
-      tag.node.style.left = ((p.x + 1) * WIDTH) / 2 + "px";
-      tag.node.style.top =
+      let left = ((p.x + 1) * WIDTH) / 2;
+      let top =
         ((1 - p.y) * HEIGHT) / 2 +
-        (isGlobe && tag.name === "India" ? 19 : 0) +
-        "px";
+        (isGlobe && tag.name === "India" ? 19 : 0);
+      if (tag.stateLabel && tag.offset) {
+        left += tag.offset[0] * 1.15;
+        top += tag.offset[1] * 1.15;
+      }
       const covered = mode === "delhi" && t > 1050;
-      const opacity =
+      let opacity =
         visible && !covered
           ? ease(pct(t, isGlobe ? 1150 + i * 240 : 830, 350))
           : 0;
+      if (visible && !covered) {
+        const labelLen = (tag.label ?? tag.name).length;
+        if (tag.stateLabel) {
+          const w = labelLen * 6.1 + 8,
+            h = 13;
+          let box = [left - w / 2, top - h / 2, left + w / 2, top + h / 2];
+          if (overlaps(box)) {
+            const up = [left - w / 2, top - 12 - h / 2, left + w / 2, top - 12 + h / 2];
+            const dn = [left - w / 2, top + 12 - h / 2, left + w / 2, top + 12 + h / 2];
+            if (!overlaps(up)) {
+              top -= 12;
+              box = up;
+            } else if (!overlaps(dn)) {
+              top += 12;
+              box = dn;
+            } else {
+              opacity = 0;
+            }
+          }
+          if (opacity > 0) placedBoxes.push(box);
+        } else {
+          const w = labelLen * 9.5 + 18,
+            h = 28;
+          const x1 = tag.left ? left - w - 9 : left + 9;
+          placedBoxes.push([x1, top - h / 2, x1 + w, top + h / 2]);
+        }
+      }
+      tag.node.style.left = left + "px";
+      tag.node.style.top = top + "px";
       tag.node.style.opacity = opacity;
       if (tag.node.tagName === "BUTTON") {
         const ready = opacity > 0.65;
