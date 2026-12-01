@@ -144,19 +144,18 @@ const authoredCues = [
     refs: [T.recent],
     body: () =>
       series(hist, {
-        min: 0,
-        max: 1.6,
-        ticks: [0, 0.4, 0.8, 1.2, 1.6],
+        min: 1.25,
+        max: 1.5,
+        ticks: [1.25, 1.3, 1.35, 1.4, 1.45, 1.5],
         unit: "Population (billions)",
         bar: true,
         dp: 2,
-        labelIndices: [0, 3, 5, 8, 10],
       }) +
       side(
         '<p class="metric sm" data-count="135.84" data-dp="1" data-tail="M"></p><p>Increase from 2015 to 2025 (<b>+10.2%</b>).</p><p>2025 population: <b>1.46 billion</b>.</p><div class="chip">World grew +11.5% over 2015–2025 (7.38B → 8.23B).</div>',
       ),
     notes:
-      "Read 1.33 billion in 2015 and 1.46 billion in 2025 (+135.8M, or +10.2% using (P2025 − P2015) / P2015 × 100). Over the same decade, world population grew about +11.5% (7.38B to 8.23B).",
+      "The chart’s vertical axis starts at 1.25 billion to make the year-to-year differences easier to see. Read 1.33 billion in 2015 and 1.46 billion in 2025 (+135.8M, or +10.2% using (P2025 − P2015) / P2015 × 100). Over the same decade, world population grew about +11.5% (7.38B to 8.23B).",
   },
   {
     ch: 1,
@@ -203,31 +202,10 @@ const authoredCues = [
           '<p class="mapnote" data-in="1050">Uttar Pradesh 242.9M · Bihar 132.3M · Maharashtra 129.3M</p>',
       ),
     notes:
-      "This government projection is based on Census 2011 and uses 1 March 2026 as the reference date. It is a different series from the UN midyear projection in Chapter 1. Show Uttar Pradesh, Bihar and Maharashtra. Next we zoom into Delhi.",
+      "This government projection is based on Census 2011 and uses 1 March 2026 as the reference date. It is a different series from the UN midyear projection in Chapter 1. Show Uttar Pradesh, Bihar and Maharashtra.",
   },
-  {
-    ch: 1,
-    map: "delhi",
-    layout: "map",
-    tag: "Delhi · Census 2011",
-    title: "Zooming into Delhi",
-    refs: [T.density, T.map],
-    body: () =>
-      mapbody(
-        metric(
-          11320,
-          0,
-          "",
-          "People per km² in the National Capital Territory",
-        ) +
-          '<p class="mapnote" data-in="1100">The inset shows central New Delhi and nearby areas. Density is for the whole NCT.</p>',
-      ) +
-      '<img class="delhi-photo" data-zoom="700" src="' +
-      DATA.delhi +
-      '" alt="Delhi inset supplied by the team. Delhi Cantonment is highlighted beside New Delhi.">',
-    notes:
-      "The camera picks out Delhi from the all-India map. The team’s inset shows New Delhi in the capital territory. The 11,320 figure refers to the full National Capital Territory.",
-  },
+  // Keep the retired Delhi cue's index reserved for the existing audio and details.
+  null,
   {
     ch: 1,
     map: "rural",
@@ -632,7 +610,9 @@ const cues = [
     notes:
       "Introduce each presenter and their part before moving to the atlas.",
   },
-  ...authoredCues.map((cue, legacyIndex) => ({ ...cue, legacyIndex })),
+  ...authoredCues.flatMap((cue, legacyIndex) =>
+    cue ? [{ ...cue, legacyIndex }] : [],
+  ),
   {
     ch: null,
     map: "closing",

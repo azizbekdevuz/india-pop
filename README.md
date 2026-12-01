@@ -1,6 +1,6 @@
 # India Population Atlas
 
-Interactive classroom presentation with 32 cues, including the team introduction and a closing screen.
+Interactive classroom presentation with 31 cues, including the team introduction and a closing screen.
 
 ## Present offline
 

@@ -493,6 +493,12 @@ h1 {
   font-weight: bold;
   font-size: 19px;
 }
+.column-plot text[data-peer] {
+  font-size: 22px;
+}
+.column-plot text.vl {
+  font-size: 27px;
+}
 .plot .grid {
   stroke: #90accc38;
   stroke-width: 1;

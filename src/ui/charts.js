@@ -256,7 +256,9 @@ function series(points, opts) {
     })
     .join("");
   return (
-    '<div class="plot"><svg viewBox="0 0 1080 485" role="img" aria-label="' +
+    '<div class="plot' +
+    (bar ? " column-plot" : "") +
+    '"><svg viewBox="0 0 1080 485" role="img" aria-label="' +
     unit +
     ' by year"><defs><linearGradient id="bars-gradient" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b2ebff"/><stop offset="1" stop-color="#4879c2"/></linearGradient></defs><text class="lt" x="' +
     l +

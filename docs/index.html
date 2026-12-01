@@ -504,6 +504,12 @@ h1 {
   font-weight: bold;
   font-size: 19px;
 }
+.column-plot text[data-peer] {
+  font-size: 22px;
+}
+.column-plot text.vl {
+  font-size: 27px;
+}
 .plot .grid {
   stroke: #90accc38;
   stroke-width: 1;
@@ -1366,13 +1372,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // src/content/team.json
   var team_default = [
     {
-      name: "Khusanboy",
-      id: "",
+      name: "Husanboy",
+      id: "24013204",
       topic: "National population"
     },
     {
       name: "Kaarim",
-      id: "",
+      id: "22013186",
       topic: "Population distribution"
     },
     {
@@ -1388,7 +1394,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     },
     {
       name: "Santosh",
-      id: "",
+      id: "26013928",
       topic: "Future trends"
     }
   ];
@@ -1447,7 +1453,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const stamp = ' data-point="' + yr + '" data-description="' + numberText(v) + " \xB7 " + unit + '"';
       return (bar ? "<rect" + stamp + ' x="' + (x - 27) + '" y="' + y + '" width="54" height="' + (H - b - y) + '" rx="4" fill="url(#bars-gradient)" data-rise="' + time + '" style="transform-origin:' + x + "px " + (H - b) + 'px"/>' : "<circle" + stamp + ' cx="' + x + '" cy="' + y + '" r="6" fill="' + color + '" data-in="' + time + '"/>') + (opts.labelIndices && !opts.labelIndices.includes(i) ? "" : '<text data-peer="' + yr + '" class="vl" x="' + (i === 0 && !bar ? x + 23 : x) + '" y="' + (y - 15) + '" text-anchor="middle" data-in="' + (time + 175) + '">' + label + "</text>") + (xt ? '<text data-peer="' + yr + '" x="' + x + '" y="' + (H - b + 35) + '" text-anchor="middle" data-in="' + time + '">' + yr + "</text>" : "");
     }).join("");
-    return '<div class="plot"><svg viewBox="0 0 1080 485" role="img" aria-label="' + unit + ' by year"><defs><linearGradient id="bars-gradient" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b2ebff"/><stop offset="1" stop-color="#4879c2"/></linearGradient></defs><text class="lt" x="' + l + '" y="18">' + unit + "</text>" + grid + axis + reference + ink + labels + "</svg></div>";
+    return '<div class="plot' + (bar ? " column-plot" : "") + '"><svg viewBox="0 0 1080 485" role="img" aria-label="' + unit + ' by year"><defs><linearGradient id="bars-gradient" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b2ebff"/><stop offset="1" stop-color="#4879c2"/></linearGradient></defs><text class="lt" x="' + l + '" y="18">' + unit + "</text>" + grid + axis + reference + ink + labels + "</svg></div>";
   }
   function pyramid(year, highlight) {
     const ages = DATA.pyramids[year], n = ages.length, step = 21, mid = 542, gap = 35, span = 424, max = 70;
@@ -1600,17 +1606,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       title: "A decade of population growth",
       refs: [T.recent],
       body: () => series(hist, {
-        min: 0,
-        max: 1.6,
-        ticks: [0, 0.4, 0.8, 1.2, 1.6],
+        min: 1.25,
+        max: 1.5,
+        ticks: [1.25, 1.3, 1.35, 1.4, 1.45, 1.5],
         unit: "Population (billions)",
         bar: true,
-        dp: 2,
-        labelIndices: [0, 3, 5, 8, 10]
+        dp: 2
       }) + side(
         '<p class="metric sm" data-count="135.84" data-dp="1" data-tail="M"></p><p>Increase from 2015 to 2025 (<b>+10.2%</b>).</p><p>2025 population: <b>1.46 billion</b>.</p><div class="chip">World grew +11.5% over 2015\u20132025 (7.38B \u2192 8.23B).</div>'
       ),
-      notes: "Read 1.33 billion in 2015 and 1.46 billion in 2025 (+135.8M, or +10.2% using (P2025 \u2212 P2015) / P2015 \xD7 100). Over the same decade, world population grew about +11.5% (7.38B to 8.23B)."
+      notes: "The chart\u2019s vertical axis starts at 1.25 billion to make the year-to-year differences easier to see. Read 1.33 billion in 2015 and 1.46 billion in 2025 (+135.8M, or +10.2% using (P2025 \u2212 P2015) / P2015 \xD7 100). Over the same decade, world population grew about +11.5% (7.38B to 8.23B)."
     },
     {
       ch: 1,
@@ -1650,25 +1655,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           ])
         ) + '<p class="mapnote" data-in="1050">Uttar Pradesh 242.9M \xB7 Bihar 132.3M \xB7 Maharashtra 129.3M</p>'
       ),
-      notes: "This government projection is based on Census 2011 and uses 1 March 2026 as the reference date. It is a different series from the UN midyear projection in Chapter 1. Show Uttar Pradesh, Bihar and Maharashtra. Next we zoom into Delhi."
+      notes: "This government projection is based on Census 2011 and uses 1 March 2026 as the reference date. It is a different series from the UN midyear projection in Chapter 1. Show Uttar Pradesh, Bihar and Maharashtra."
     },
-    {
-      ch: 1,
-      map: "delhi",
-      layout: "map",
-      tag: "Delhi \xB7 Census 2011",
-      title: "Zooming into Delhi",
-      refs: [T.density, T.map],
-      body: () => mapbody(
-        metric(
-          11320,
-          0,
-          "",
-          "People per km\xB2 in the National Capital Territory"
-        ) + '<p class="mapnote" data-in="1100">The inset shows central New Delhi and nearby areas. Density is for the whole NCT.</p>'
-      ) + '<img class="delhi-photo" data-zoom="700" src="' + DATA.delhi + '" alt="Delhi inset supplied by the team. Delhi Cantonment is highlighted beside New Delhi.">',
-      notes: "The camera picks out Delhi from the all-India map. The team\u2019s inset shows New Delhi in the capital territory. The 11,320 figure refers to the full National Capital Territory."
-    },
+    // Keep the retired Delhi cue's index reserved for the existing audio and details.
+    null,
     {
       ch: 1,
       map: "rural",
@@ -1989,7 +1979,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       refs: [],
       notes: "Introduce each presenter and their part before moving to the atlas."
     },
-    ...authoredCues.map((cue, legacyIndex) => ({ ...cue, legacyIndex })),
+    ...authoredCues.flatMap(
+      (cue, legacyIndex) => cue ? [{ ...cue, legacyIndex }] : []
+    ),
     {
       ch: null,
       map: "closing",
@@ -2387,7 +2379,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     "Read the atlas in five parts: the national picture, settlement, age structure, population change, and future projections.",
     "The UN medium projection refers to mid-2026. In Indian numbering, one crore is ten million.",
     "The annual percentage compares the UN\u2019s 2025 and 2026 midyear population figures.",
-    "The series starts at zero so the bars show the size of the population as well as its change.",
+    "Each label gives the total population in billions. The vertical axis starts at 1.25 billion to make the year-to-year differences easier to see.",
     "Density is population divided by land area. This layer uses Census 2011 boundaries where the figures can be matched.",
     "These are March 2026 government projections. The UN midyear projection shown earlier is a separate series.",
     "The density figure covers the full National Capital Territory. The inset shows Delhi Cantonment beside New Delhi.",

@@ -33,7 +33,7 @@ const cueDetail = [
   "Read the atlas in five parts: the national picture, settlement, age structure, population change, and future projections.",
   "The UN medium projection refers to mid-2026. In Indian numbering, one crore is ten million.",
   "The annual percentage compares the UN’s 2025 and 2026 midyear population figures.",
-  "The series starts at zero so the bars show the size of the population as well as its change.",
+  "Each label gives the total population in billions. The vertical axis starts at 1.25 billion to make the year-to-year differences easier to see.",
   "Density is population divided by land area. This layer uses Census 2011 boundaries where the figures can be matched.",
   "These are March 2026 government projections. The UN midyear projection shown earlier is a separate series.",
   "The density figure covers the full National Capital Territory. The inset shows Delhi Cantonment beside New Delhi.",
